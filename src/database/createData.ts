@@ -39,7 +39,7 @@ async function runImport() {
       id: t.id,
       name: t.name,
       parentId: t.parentId,
-      communName: t.commonNames ?? [],
+      commonName: t.commonNames ?? [],
       type: t.rank
     }));
 

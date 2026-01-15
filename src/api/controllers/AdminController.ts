@@ -30,6 +30,19 @@ class AdminController {
             next(error);
         }
     }
+
+    async getRandomGenusOrSpecies(
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ): Promise<void> {
+        try {
+            const taxon = await AdminTaxonService.getRandomGenusOrSpecies();
+            res.status(200).send(taxon);
+        } catch (error) {
+            next(error);
+        }
+    }
 }
 
 export default new AdminController();

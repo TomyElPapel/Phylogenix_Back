@@ -85,8 +85,9 @@ class TaxonRepository implements ITaxonRepository {
             map.set(t.id, {
                 id: t.id,
                 name: t.name,
-                communName: t.commonName,
+                commonName: t.commonName,
                 children: [],
+                type: t.type
             });
             });
 
@@ -103,11 +104,12 @@ class TaxonRepository implements ITaxonRepository {
         const tree: TaxonTree = {
             id: branch1.id,
             name: branch1.name,
-            communName: branch1.communName,
+            commonName: branch1.commonName,
             children: [
             branch1.children[0],
             branch2.children[0],
             ].filter(Boolean),
+            type: branch1.type
         };
 
             return {
@@ -147,17 +149,22 @@ class TaxonRepository implements ITaxonRepository {
   async search(search: string): Promise<TaxonFlatOutput[]> {
     const result = await db.query<TaxonFlatOutput>(
       `
-      SELECT id, name, "commonName", "parentId", type
-      FROM taxons
-      WHERE (name ILIKE '%' || :search || '%'
-             OR EXISTS (
-                 SELECT 1
-                 FROM unnest("commonName") AS cn
-                 WHERE cn ILIKE '%' || :search || '%'
-             ))
-        AND type IN ('genus', 'species')
-      ORDER BY name
-      LIMIT 10;
+      SELECT id, name, "commonName"
+FROM taxons
+WHERE type IN ('genus', 'species')
+  AND (
+        name ILIKE '%' || :search || '%'
+        OR (
+            "commonName" IS NOT NULL
+            AND EXISTS (
+                SELECT 1
+                FROM unnest("commonName") AS cn
+                WHERE cn ILIKE '%' || :search || '%'
+            )
+        )
+      )
+ORDER BY name
+LIMIT 10;
       `,
       {
         replacements: { search },
@@ -166,6 +173,24 @@ class TaxonRepository implements ITaxonRepository {
     );
 
     return result; // renvoie un tableau de TaxonFlatOutput
+  }
+
+  async findRandomGenusOrSpecies() : Promise<TaxonFlatOutput> {
+    const result = await db.query<TaxonFlatOutput>(
+        `   
+        SELECT id, name, "commonName", "parentId", type
+        FROM taxons
+        WHERE type IN ('genus', 'species')
+        AND array_length("commonName", 1) > 0
+        ORDER BY RANDOM()
+        LIMIT 1;
+        `,
+        {
+            type: QueryTypes.SELECT,
+        }
+    )
+
+    return result[0];
   }
 
 }

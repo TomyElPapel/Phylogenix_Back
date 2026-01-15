@@ -12,11 +12,19 @@ adminRouter
     )
 
 adminRouter
+  .route("/random")
+  .get(
+    AdminController.getRandomGenusOrSpecies
+  );
+
+
+adminRouter
   .route("/:id")
   .get(
     Validate(Requirements.getTaxonById),
     AdminController.getById
   );
+
 
 export default adminRouter;
 

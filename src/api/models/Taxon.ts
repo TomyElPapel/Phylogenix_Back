@@ -22,7 +22,8 @@ export type TaxonFlatOutput = Required<TaxonAttributes>;
 export type TaxonTree = {
   id: string;
   name: string;
-  communName: string[];
+  commonName: string[];
+  type: string;
   children: TaxonTree[];
 };
 

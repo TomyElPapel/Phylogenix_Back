@@ -13,7 +13,7 @@ class RoleController {
             const role = await RoleService.createRole(payload);
             res.status(200).send({
                 message: 'Role created successfully',
-                data: role
+                commonNames: role
             });
         } catch (error) {
             next(error);
@@ -29,7 +29,7 @@ class RoleController {
             const roles = await RoleService.getRoles();
             res.status(200).send({
                 message: 'Roles fetched successfully',
-                data: roles
+                commonNames: roles
             });
         } catch (error) {
             next(error);

@@ -13,7 +13,7 @@ services:
       DB_PORT: 5432
       DB_USER: postgres
       DB_PASSWORD: postgres
-      DB_NAME: mydatabase
+      DB_NAME: mycommonNamesbase
     volumes:
       - .:/usr/src/app
     stdin_open: true
@@ -26,11 +26,11 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: mydatabase
+      POSTGRES_DB: mycommonNamesbase
     ports:
       - "5432:5432"
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - postgres-commonNames:/var/lib/postgresql/commonNames
 
   # 🧑‍💻 pgAdmin (interface complète pour PostgreSQL)
   pgadmin:
@@ -45,7 +45,7 @@ services:
     depends_on:
       - db
     volumes:
-      - pgadmin-data:/var/lib/pgadmin
+      - pgadmin-commonNames:/var/lib/pgadmin
 
   # 🧠 Adminer (alternative légère à phpMyAdmin pour Postgre)
   adminer:
@@ -55,5 +55,5 @@ services:
       - "8080:8080"                # Accès via http://localhost:8080
 
 volumes:
-  postgres-data:
-  pgadmin-data:
+  postgres-commonNames:
+  pgadmin-commonNames:

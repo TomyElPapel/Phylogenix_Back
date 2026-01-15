@@ -5,9 +5,13 @@ import { stdin } from 'process';
 interface IAdminTaxonService {
     createTaxon(payload: TaxonInput): Promise<TaxonFlatOutput>;
     getTaxon(id: string): Promise<TaxonFlatOutput | null>;
+    getRandomGenusOrSpecies(): Promise<TaxonFlatOutput>;
 }
 
 class AdminTaxonService implements IAdminTaxonService {
+    getRandomGenusOrSpecies(): Promise<TaxonFlatOutput> {
+        return TaxonRepository.findRandomGenusOrSpecies();
+    }
     createTaxon(payload: TaxonInput): Promise<TaxonFlatOutput> {
         return TaxonRepository.createTaxon(payload);
     }
