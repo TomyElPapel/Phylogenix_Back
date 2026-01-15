@@ -1,0 +1,59 @@
+version: "3.8"
+
+services:
+  # 🚀 API Node.js
+  api:
+    build: .
+    depends_on:
+      - db
+    ports:
+      - "3001:3001"
+    environment:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: mydatabase
+    volumes:
+      - .:/usr/src/app
+    stdin_open: true
+    tty: true
+
+  # 🐘 PostgreSQL
+  db:
+    image: postgres:14
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: mydatabase
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  # 🧑‍💻 pgAdmin (interface complète pour PostgreSQL)
+  pgadmin:
+    image: dpage/pgadmin4
+    restart: always
+    ports:
+      - "5050:80"                  # Accès via http://localhost:5050
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    depends_on:
+      - db
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+
+  # 🧠 Adminer (alternative légère à phpMyAdmin pour Postgre)
+  adminer:
+    image: adminer
+    restart: always
+    ports:
+      - "8080:8080"                # Accès via http://localhost:8080
+
+volumes:
+  postgres-data:
+  pgadmin-data:
